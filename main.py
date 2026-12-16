@@ -4,7 +4,6 @@ from pathlib import Path
 from datetime import datetime
 from security_facade import SecurityFacade
 from analysis_config import AnalysisConfigBuilder
-from detection import AnalysisContext, FailureBurstStrategy, FailureThenSuccessStrategy
 from commands import InvestigateCommand, ResolveCommand, HistoryCommand
 
 
@@ -23,28 +22,9 @@ def main():
     try:
         config = AnalysisConfigBuilder().with_threshold(args.threshold).with_window(args.window).with_ip(args.ip).with_period(args.start, args.end).with_method(args.method).build()
 
-        records = []
-
-        for file in args.files:
-            adapters = {'.csv': CSVLogAdapter, '.json': JSONLogAdapter}
-            suffix = Path(file).suffix.lower()
-
-            if suffix not in adapters:
-                raise ValueError('Unsupported file type')
-
-            records.extend(adapters[suffix]().read_logs(file))
-
-        strategies = {
-            'burst': FailureBurstStrategy(),
-            'success': FailureThenSuccessStrategy()
-        }
-
-        incidents = []
-
-        for name, strategy in strategies.items():
-            if config.method in (name, 'both'):
-                incidents.extend(AnalysisContext(strategy).analyze(records, config))
-
+        facade = SecurityFacade()
+        records, incidents = facade.run(args.files, config)
+       
         print(f'{len(records)} records, {len(incidents)} incidents')
 
         for i, event in enumerate(incidents, 1):
@@ -94,6 +74,10 @@ if __name__ == '__main__':
     main()
 
 
-# Command kalıbı ile inceleme ve çözüm işlemleri
-# ayrı komut sınıfları üzerinden gerçekleştiriliyo.
+# Command kalıbı ile inceleme ve çözüm işlemleri  ayrı komut sınıfları üzerinden gerçekleştiriliyo.
 # History komutu Singleton sınıfında tutulan  işlem geçmişinin görüntülenmesini saglıyo.
+
+# Facade Tasarım Kalıbı
+# Dosya okuma ve analiz işlemlerini SecurityFacade sınıfında bir araya getirdim böylece ana programdaki kodları azalttım.
+
+
