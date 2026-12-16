@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from datetime import datetime
-from log_reader import CSVLogAdapter, JSONLogAdapter
+from security_facade import SecurityFacade
 from analysis_config import AnalysisConfigBuilder
 from detection import AnalysisContext, FailureBurstStrategy, FailureThenSuccessStrategy
 from commands import InvestigateCommand, ResolveCommand, HistoryCommand
