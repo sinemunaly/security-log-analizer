@@ -17,7 +17,9 @@ def test_shared_records():
 
     try:
         first.add("İnceleme başlatıldı.")
+
         assert len(second.records) == 1
-        assert "İnceleme başlatıldı." in second.records[0]
+        assert second.records[0]["action"] == "İnceleme başlatıldı."
+        assert second.records[0]["time"]
     finally:
         first.records.clear()
